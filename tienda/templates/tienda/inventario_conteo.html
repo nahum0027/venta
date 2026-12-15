@@ -1,6 +1,6 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>Inventario</h1><p>Conteo físico</p></div></div>
+<div class="page-head"><div><h1>Inventario</h1></div></div>
 {% include 'tienda/_tabs_inventario.html' %}
 {% include 'tienda/_filtro_productos.html' %}
 <form method="post" class="card" onsubmit="return confirm('Se ajustará la existencia de los productos capturados. ¿Continuar?')">{% csrf_token %}

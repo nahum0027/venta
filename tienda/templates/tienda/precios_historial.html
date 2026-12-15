@@ -1,7 +1,7 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>Historial de precios</h1><p>Cada cambio de precio: cuándo, de cuánto a cuánto y quién lo hizo.</p></div>
-  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">⇩ Exportar (CSV)</a><a class="btn btn-primary" href="{% url 'precios' %}">Actualizar precios</a></div></div>
+<div class="page-head"><div><h1>Historial de precios</h1></div>
+  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">{% icon 'descargar' %}Exportar (CSV)</a><a class="btn btn-primary" href="{% url 'precios' %}">Actualizar precios</a></div></div>
 <form class="filters">
   <div class="field"><label>Desde</label><input type="date" class="input" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
   <div class="field"><label>Hasta</label><input type="date" class="input" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>

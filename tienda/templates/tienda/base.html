@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static tienda %}<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -6,30 +6,29 @@
   <title>{% block title %}{{ config.negocio }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=3">
 </head>
 <body>
   {% with n=request.resolver_match.url_name %}
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-mark">{{ config.negocio|first|upper }}</div>
-      <div><div class="brand-name" title="{{ config.negocio }}">{{ config.negocio }}</div><div class="brand-sub">Ventas e inventario</div></div>
-    </div>
+    <a class="brand" href="{% url 'inicio' %}" title="{{ config.negocio }}">{{ config.negocio }}</a>
     <nav>
-      <a href="{% url 'inicio' %}" class="{% if n == 'inicio' %}active{% endif %}"><span class="ico">◧</span>Inicio</a>
-      <a href="{% url 'punto_venta' %}" class="{% if n == 'punto_venta' %}active{% endif %}"><span class="ico">＄</span>Punto de venta</a>
-      <a href="{% url 'ventas' %}" class="{% if 'venta' in n and n != 'punto_venta' %}active{% endif %}"><span class="ico">≡</span>Ventas y cotizaciones</a>
-      <a href="{% url 'productos' %}" class="{% if 'producto' in n or 'precios' in n %}active{% endif %}"><span class="ico">▦</span>Productos y precios</a>
-      <a href="{% url 'inventario' %}" class="{% if 'inventario' in n %}active{% endif %}"><span class="ico">⇅</span>Inventario</a>
-      <a href="{% url 'clientes' %}" class="{% if 'cliente' in n %}active{% endif %}"><span class="ico">☺</span>Clientes y crédito</a>
-      <a href="{% url 'reportes' %}" class="{% if n == 'reportes' %}active{% endif %}"><span class="ico">▤</span>Reportes</a>
-      <a href="{% url 'configuracion' %}" class="{% if n == 'configuracion' %}active{% endif %}"><span class="ico">⚙</span>Configuración</a>
+      <a href="{% url 'inicio' %}" class="{% if n == 'inicio' %}active{% endif %}">{% icon 'inicio' %}Inicio</a>
+      <a href="{% url 'punto_venta' %}" class="{% if n == 'punto_venta' %}active{% endif %}">{% icon 'caja' %}Punto de venta</a>
+      <a href="{% url 'ventas' %}" class="{% if 'venta' in n and n != 'punto_venta' %}active{% endif %}">{% icon 'notas' %}Ventas y cotizaciones</a>
+      <a href="{% url 'productos' %}" class="{% if 'producto' in n or 'precios' in n %}active{% endif %}">{% icon 'etiqueta' %}Productos y precios</a>
+      <a href="{% url 'inventario' %}" class="{% if 'inventario' in n %}active{% endif %}">{% icon 'bodega' %}Inventario</a>
+      <a href="{% url 'clientes' %}" class="{% if 'cliente' in n %}active{% endif %}">{% icon 'clientes' %}Clientes y crédito</a>
+      <a href="{% url 'reportes' %}" class="{% if n == 'reportes' %}active{% endif %}">{% icon 'reportes' %}Reportes</a>
+      <a href="{% url 'configuracion' %}" class="{% if n == 'configuracion' %}active{% endif %}">{% icon 'ajustes' %}Configuración</a>
     </nav>
     <div class="sidebar-foot">
-      <div class="user-box"><span>👤 {{ request.user.get_full_name|default:request.user.username }}</span>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm" style="background:none;color:#c9cdcf;border-color:#454c50">Salir</button></form></div>
-      {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Administración (usuarios)</a>{% endif %}
+      <div class="user-box">
+        <span class="user-name">{% icon 'usuario' %}{{ request.user.get_full_name|default:request.user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-btn" title="Cerrar sesión">{% icon 'salir' %}Salir</button></form>
+      </div>
+      {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Usuarios y administración</a>{% endif %}
     </div>
   </aside>
   {% endwith %}

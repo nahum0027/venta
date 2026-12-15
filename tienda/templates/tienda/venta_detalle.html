@@ -1,12 +1,12 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>{% if v.es_cotizacion %}Cotización{% else %}Venta{% endif %} {{ v.folio }}</h1><p>{{ v.fecha|date:"l j \d\e F Y, H:i" }}{% if v.vendedor %} · atendió {{ v.vendedor }}{% endif %}</p></div>
+<div class="page-head"><div><h1>{% if v.es_cotizacion %}Cotización{% else %}Venta{% endif %} {{ v.folio }}</h1><p>{{ v.fecha|date:"l j \d\e F Y, H:i" }}{% if v.vendedor %}, atendió {{ v.vendedor }}{% endif %}</p></div>
   <div class="actions">
-    <a class="btn" href="{% url 'venta_ticket' v.pk %}" target="_blank">🖨 Imprimir ticket</a>
+    <a class="btn" href="{% url 'venta_ticket' v.pk %}" target="_blank">{% icon 'imprimir' %}Imprimir ticket</a>
     {% if v.es_cotizacion and v.estado == 'abierta' %}<a class="btn btn-primary" href="{% url 'punto_venta' %}?cotizacion={{ v.pk }}">Convertir en venta</a>{% endif %}
-    <a class="btn btn-ok" href="{% url 'punto_venta' %}">＋ Nueva venta</a>
+    <a class="btn btn-ok" href="{% url 'punto_venta' %}">{% icon 'mas' %}Nueva venta</a>
   </div></div>
-{% if nueva %}<div class="alert alert-info" style="margin-bottom:16px">{% if v.es_cotizacion %}Cotización guardada. No se descontó inventario.{% else %}✔ Venta registrada y descontada del inventario.
+{% if nueva %}<div class="alert alert-info" style="margin-bottom:16px">{% if v.es_cotizacion %}Cotización guardada. No se descontó inventario.{% else %}Venta registrada y descontada del inventario.
   {% if v.cambio %}<div style="font-size:22px;font-weight:800;margin-top:4px">Cambio: {{ v.cambio|money }}</div>{% endif %}{% endif %}</div>{% endif %}
 <div class="card card-pad" style="max-width:900px">
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">

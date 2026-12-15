@@ -1,6 +1,6 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>Inventario</h1><p>Movimientos (kardex)</p></div></div>
+<div class="page-head"><div><h1>Inventario</h1></div></div>
 {% include 'tienda/_tabs_inventario.html' %}
 <form class="filters"><select class="input" name="producto" style="max-width:420px" onchange="this.form.submit()"><option value="">Todos los productos</option>
   {% for p in productos %}<option value="{{ p.pk }}" {% if producto_sel == p.pk|stringformat:'s' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></form>

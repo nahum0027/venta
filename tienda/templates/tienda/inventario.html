@@ -1,11 +1,11 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>Inventario</h1><p>Existencias en unidad base. Registra entradas de mercancía, ajustes y conteos físicos.</p></div>
-  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">⇩ Exportar (CSV)</a><a class="btn btn-primary" href="{% url 'inventario_entrada' %}">＋ Entrada de mercancía</a></div></div>
-<div class="grid g-3" style="margin-bottom:16px">
-  <div class="card kpi"><div class="label">Productos con existencia</div><div class="value">{{ con_existencia }} / {{ n_fisicos }}</div></div>
-  <div class="card kpi"><div class="label">Valor a precio de venta</div><div class="value">{{ valor_venta|money }}</div><div class="sub">existencia × precio de la 1ª presentación</div></div>
-  <div class="card kpi"><div class="label">Valor a costo</div><div class="value">{{ valor_costo|money }}</div><div class="sub">{% if hay_costos %}según costo de compra capturado{% else %}captura costos en Productos{% endif %}</div></div>
+<div class="page-head"><div><h1>Inventario</h1></div>
+  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">{% icon 'descargar' %}Exportar (CSV)</a><a class="btn btn-primary" href="{% url 'inventario_entrada' %}">{% icon 'mas' %}Entrada de mercancía</a></div></div>
+<div class="kpis">
+  <div class="kpi"><div class="label">Productos con existencia</div><div class="value">{{ con_existencia }} / {{ n_fisicos }}</div></div>
+  <div class="kpi"><div class="label">Valor a precio de venta</div><div class="value">{{ valor_venta|money }}</div><div class="sub">existencia × precio de la 1ª presentación</div></div>
+  <div class="kpi"><div class="label">Valor a costo</div><div class="value">{{ valor_costo|money }}</div><div class="sub">{% if hay_costos %}según costo de compra capturado{% else %}captura costos en Productos{% endif %}</div></div>
 </div>
 {% include 'tienda/_tabs_inventario.html' %}
 {% include 'tienda/_filtro_productos.html' %}
@@ -13,7 +13,7 @@
   {% regroup filas by 0.categoria as grupos %}{% for g in grupos %}<tr class="cat-row"><td colspan="6">{{ g.grouper }}</td></tr>
   {% for p, eq in g.list %}<tr><td><b>{{ p.nombre }}</b> <span class="muted small">{{ p.medida }}</span></td><td class="small">{{ p.unidad }}</td>
     <td class="num">{% stock_badge p %}</td><td class="num muted">{{ p.stock_minimo|qty }}</td><td class="num small muted">{{ eq }}</td>
-    <td class="num" style="white-space:nowrap"><a class="btn btn-sm" href="{% url 'inventario_entrada' %}?producto={{ p.pk }}">＋ Entrada</a>
+    <td class="num" style="white-space:nowrap"><a class="btn btn-sm" href="{% url 'inventario_entrada' %}?producto={{ p.pk }}">{% icon 'mas' %}Entrada</a>
       <a class="btn btn-sm" href="{% url 'inventario_ajustar' p.pk %}">Ajustar</a> <a class="btn btn-sm" href="{% url 'inventario_movimientos' %}?producto={{ p.pk }}">Kardex</a></td></tr>{% endfor %}{% endfor %}
 </tbody></table></div></div>
 {% endblock %}

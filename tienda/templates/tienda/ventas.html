@@ -1,7 +1,7 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>Ventas y cotizaciones</h1><p>Consulta, reimprime o cancela notas.</p></div>
-  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">⇩ Exportar a Excel (CSV)</a><a class="btn btn-primary" href="{% url 'punto_venta' %}">＋ Nueva venta</a></div></div>
+<div class="page-head"><div><h1>Ventas y cotizaciones</h1></div>
+  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">{% icon 'descargar' %}Exportar a Excel (CSV)</a><a class="btn btn-primary" href="{% url 'punto_venta' %}">{% icon 'mas' %}Nueva venta</a></div></div>
 <div class="tabs">
   <a class="tab {% if tipo == 'venta' %}active{% endif %}" href="?tipo=venta&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}" style="text-decoration:none">Ventas</a>
   <a class="tab {% if tipo == 'cotizacion' %}active{% endif %}" href="?tipo=cotizacion&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}" style="text-decoration:none">Cotizaciones</a>

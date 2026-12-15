@@ -65,7 +65,7 @@ class Producto(models.Model):
         ordering = ['categoria__orden', 'categoria__nombre', 'codigo']
 
     def __str__(self):
-        return f'{self.nombre} · {self.medida}' if self.medida else self.nombre
+        return f'{self.nombre} {self.medida}' if self.medida else self.nombre
 
     @property
     def etiqueta(self):

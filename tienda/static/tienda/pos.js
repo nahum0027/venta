@@ -7,6 +7,8 @@
   const COT = JSON.parse($('#data-cotizacion').textContent);
   const METODOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', tarjeta: 'Tarjeta', credito: 'Crédito' };
   const presIndex = {};
+  const ICON_TRASH = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>';
+  const ICON_PLUS = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   PRODUCTOS.forEach(p => p.pres.forEach(x => (presIndex[x.id] = { p, x })));
 
   const money = n => (Number(n) || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
@@ -14,7 +16,7 @@
   const r = (n, d = 3) => Math.round((Number(n) || 0) * 10 ** d) / 10 ** d;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const label = p => p.nombre + (p.medida ? ' · ' + p.medida : '');
+  const label = p => p.nombre + (p.medida ? ' ' + p.medida : '');
 
   function toast(msg, err) {
     const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
@@ -56,7 +58,7 @@
       const pr = p.pres.filter(x => x.precio > 0);
       return `<button class="prod-card" data-pid="${p.id}"><span class="pn">${esc(p.nombre)}</span><span class="pm">${esc(p.medida || p.categoria)}</span>
         <span class="pp">${pr.length ? money(pr[0].precio) + ' <span class="muted small" style="font-weight:400">/ ' + esc(pr[0].nombre) + '</span>' : '<span class="muted small">Sin precio</span>'}</span>
-        <span class="ps">${p.servicio ? '<span class="muted">Servicio</span>' : 'Exist.: ' + stockBadge(p)}${pr.length > 1 ? ' <span class="muted">· ' + pr.length + ' present.</span>' : ''}</span></button>`;
+        <span class="ps">${p.servicio ? 'Servicio' : stockBadge(p)}</span></button>`;
     }).join('') : '<div class="empty" style="grid-column:1/-1">No se encontraron productos.</div>';
     $$('#posGrid [data-pid]').forEach(b => (b.onclick = () => elegir(PRODUCTOS.find(p => p.id == b.dataset.pid))));
   }
@@ -68,7 +70,7 @@
   function elegir(p) {
     let sel = p.pres.find(x => x.precio > 0) || p.pres[0];
     modal(label(p), `
-      <div class="small muted" style="margin-bottom:10px">${esc(p.categoria)} · Existencia: ${stockBadge(p)}</div>
+      <div class="small muted" style="margin-bottom:12px">Existencia ${stockBadge(p)}</div>
       <div class="field" style="margin-bottom:12px"><label>Presentación</label><div class="pres-list">${p.pres.map(x => `
         <button class="pres-opt ${x === sel ? 'active' : ''}" data-pres="${x.id}"><span>${esc(x.nombre)} ${x.factor !== 1 ? `<span class="muted small">(${qty(x.factor)} ${esc(p.unidad)})</span>` : ''}</span>
         <b>${x.precio ? money(x.precio) : '<span class="muted">sin precio</span>'}</b></button>`).join('')}</div></div>
@@ -112,10 +114,10 @@
       <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${cart.origen_id ? 'Venta desde cotización' : 'Venta actual'}</h2>
         ${cart.items.length ? '<button class="btn btn-sm btn-danger" id="cClear">Vaciar</button>' : ''}</div>
       <div class="cart-items">${cart.items.length ? cart.items.map((i, ix) => { const d = presIndex[i.presentacion_id]; return `
-        <div class="cart-item"><div><div class="ci-name">${esc(label(d.p))}</div><div class="ci-sub">${esc(d.x.nombre)} · ${money(i.precio)}</div></div>
+        <div class="cart-item"><div><div class="ci-name">${esc(label(d.p))}</div><div class="ci-sub">${money(i.precio)} por ${esc(d.x.nombre)}</div></div>
           <div class="ci-total">${money(i.cantidad * i.precio)}</div>
-          <div class="qty"><button data-dec="${ix}">−</button><input data-q="${ix}" type="number" step="any" value="${i.cantidad}"><button data-inc="${ix}">＋</button></div>
-          <div style="text-align:right"><button class="btn-icon" data-del="${ix}" title="Quitar">🗑</button></div></div>`; }).join('') : '<div class="empty">Agrega productos desde el catálogo.</div>'}</div>
+          <div class="qty"><button data-dec="${ix}" aria-label="Uno menos">−</button><input data-q="${ix}" type="number" step="any" value="${i.cantidad}"><button data-inc="${ix}" aria-label="Uno más">+</button></div>
+          <div style="text-align:right"><button class="btn-icon" data-del="${ix}" title="Quitar" aria-label="Quitar">${ICON_TRASH}</button></div></div>`; }).join('') : '<div class="empty">Agrega productos desde el catálogo.</div>'}</div>
       <div class="totals">
         <div class="row"><span>Subtotal</span><span class="num">${money(t.sub)}</span></div>
         <div class="row"><span>Descuento $</span><input class="input" style="width:110px;text-align:right" id="cDesc" type="number" min="0" step="any" value="${cart.descuento}" placeholder="0"></div>
@@ -123,7 +125,7 @@
         <div class="row grand"><span>Total</span><span class="num">${money(t.total)}</span></div></div>
       <div class="field mt"><label>Cliente</label><select class="input" id="cCli"><option value="">Público general</option>
         ${CLIENTES.map(c => `<option value="${c.id}" ${String(c.id) === String(cart.cliente_id) ? 'selected' : ''}>${esc(c.nombre)}${c.saldo > 0 ? ' (debe ' + money(c.saldo) + ')' : ''}</option>`).join('')}</select>
-        <button class="btn btn-sm" id="cNewCli" style="align-self:flex-start">＋ Cliente nuevo</button></div>
+        <button class="btn btn-sm" id="cNewCli" style="align-self:flex-start">${ICON_PLUS}Cliente nuevo</button></div>
       <div class="field mt"><label>Forma de pago</label><div class="pay-methods">${Object.entries(METODOS).map(([k, v]) => `<button data-met="${k}" class="${cart.metodo === k ? 'active' : ''}">${v}</button>`).join('')}</div></div>
       ${cart.metodo === 'efectivo' ? `<div class="form-grid mt"><div class="field"><label>Paga con</label><input class="input" id="cPaga" type="number" min="0" step="any" value="${cart.paga_con}"></div>
         <div class="field"><label>Cambio</label><div class="input" style="background:#faf7f3;font-weight:700" id="cCambio">${cart.paga_con ? (cambio < 0 ? 'Faltan ' + money(-cambio) : money(cambio)) : '—'}</div></div></div>` : ''}

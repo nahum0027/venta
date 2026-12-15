@@ -1,7 +1,7 @@
 {% extends 'tienda/base.html' %}{% load tienda %}
 {% block content %}
-<div class="page-head"><div><h1>Actualizar precios</h1><p>Edita varios precios a la vez o aplica un aumento por porcentaje. Los cambios quedan en el historial.</p></div>
-  <div class="actions"><a class="btn" href="{% url 'precios_historial' %}">Historial de precios</a><a class="btn" href="{% url 'productos' %}">← Productos</a></div></div>
+<div class="page-head"><div><h1>Actualizar precios</h1></div>
+  <div class="actions"><a class="btn" href="{% url 'precios_historial' %}">Historial de precios</a><a class="btn" href="{% url 'productos' %}">{% icon 'volver' %}Productos</a></div></div>
 
 <form class="card card-pad" style="margin-bottom:16px">
   <h2>Aumento (o rebaja) por porcentaje</h2>

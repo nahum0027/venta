@@ -2,15 +2,15 @@
 {% block content %}
 <div class="page-head">
   <div><h1>Inicio</h1><p>{% now "l j \d\e F \d\e Y" %}</p></div>
-  <div class="actions"><a class="btn btn-primary btn-lg" href="{% url 'punto_venta' %}">＋ Nueva venta</a></div>
+  <div class="actions"><a class="btn btn-primary btn-lg" href="{% url 'punto_venta' %}">{% icon 'mas' %}Nueva venta</a></div>
 </div>
 {% if sin_inventario %}<div class="alert alert-info" style="margin-bottom:16px"><b>Primer paso:</b> captura la existencia actual de cada producto en
-  <a href="{% url 'inventario_conteo' %}">Inventario → Conteo físico</a> para que el sistema empiece a llevar el control.</div>{% endif %}
-<div class="grid g-4">
-  <div class="card kpi"><div class="label">Ventas de hoy</div><div class="value">{{ total_hoy|money }}</div><div class="sub">{{ n_hoy }} venta(s)</div></div>
-  <div class="card kpi"><div class="label">Ventas del mes</div><div class="value">{{ total_mes|money }}</div><div class="sub">{{ n_mes }} venta(s)</div></div>
-  <div class="card kpi"><div class="label">Por cobrar (crédito)</div><div class="value">{{ por_cobrar|money }}</div><div class="sub">{{ n_deudores }} cliente(s) con saldo</div></div>
-  <div class="card kpi"><div class="label">Productos por surtir</div><div class="value" {% if n_bajos %}style="color:var(--bad)"{% endif %}>{{ n_bajos }}</div><div class="sub">sin existencia o bajo mínimo</div></div>
+  el <a href="{% url 'inventario_conteo' %}">conteo físico de inventario</a> para que el sistema empiece a llevar el control.</div>{% endif %}
+<div class="kpis">
+  <div class="kpi"><div class="label">Ventas de hoy</div><div class="value">{{ total_hoy|money }}</div><div class="sub">{{ n_hoy }} venta(s)</div></div>
+  <div class="kpi"><div class="label">Ventas del mes</div><div class="value">{{ total_mes|money }}</div><div class="sub">{{ n_mes }} venta(s)</div></div>
+  <div class="kpi"><div class="label">Por cobrar (crédito)</div><div class="value">{{ por_cobrar|money }}</div><div class="sub">{{ n_deudores }} cliente(s) con saldo</div></div>
+  <div class="kpi"><div class="label">Productos por surtir</div><div class="value" {% if n_bajos %}style="color:var(--bad)"{% endif %}>{{ n_bajos }}</div><div class="sub">sin existencia o bajo mínimo</div></div>
 </div>
 <div class="grid g-2 mt">
   <div class="card card-pad"><h2>Ventas últimos 7 días</h2>
