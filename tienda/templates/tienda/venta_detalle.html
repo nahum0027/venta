@@ -1,0 +1,38 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>{% if v.es_cotizacion %}Cotización{% else %}Venta{% endif %} {{ v.folio }}</h1><p>{{ v.fecha|date:"l j \d\e F Y, H:i" }}{% if v.vendedor %} · atendió {{ v.vendedor }}{% endif %}</p></div>
+  <div class="actions">
+    <a class="btn" href="{% url 'venta_ticket' v.pk %}" target="_blank">🖨 Imprimir ticket</a>
+    {% if v.es_cotizacion and v.estado == 'abierta' %}<a class="btn btn-primary" href="{% url 'punto_venta' %}?cotizacion={{ v.pk }}">Convertir en venta</a>{% endif %}
+    <a class="btn btn-ok" href="{% url 'punto_venta' %}">＋ Nueva venta</a>
+  </div></div>
+{% if nueva %}<div class="alert alert-info" style="margin-bottom:16px">{% if v.es_cotizacion %}Cotización guardada. No se descontó inventario.{% else %}✔ Venta registrada y descontada del inventario.
+  {% if v.cambio %}<div style="font-size:22px;font-weight:800;margin-top:4px">Cambio: {{ v.cambio|money }}</div>{% endif %}{% endif %}</div>{% endif %}
+<div class="card card-pad" style="max-width:900px">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <div><b>{% if v.cliente %}<a href="{% url 'cliente_detalle' v.cliente.pk %}">{{ v.cliente_nombre }}</a>{% else %}{{ v.cliente_nombre }}{% endif %}</b>
+      <div class="small muted">{{ v.get_metodo_display }}</div>{% if v.nota %}<div class="small">Nota: {{ v.nota }}</div>{% endif %}</div>
+    <div>{% estado_badge v %}</div></div>
+  <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Presentación</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>
+    {% for i in v.items.all %}<tr><td>{{ i.descripcion }}</td><td>{{ i.presentacion }}</td><td class="num">{{ i.cantidad|qty }}</td><td class="num">{{ i.precio|money }}</td><td class="num">{{ i.importe|money }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="totals" style="max-width:300px;margin-left:auto">
+    <div class="row"><span>Subtotal</span><span>{{ v.subtotal|money }}</span></div>
+    {% if v.descuento %}<div class="row"><span>Descuento</span><span>-{{ v.descuento|money }}</span></div>{% endif %}
+    {% if v.flete %}<div class="row"><span>Flete</span><span>{{ v.flete|money }}</span></div>{% endif %}
+    <div class="row grand"><span>Total</span><span>{{ v.total|money }}</span></div>
+    {% if v.cambio is not None %}<div class="row small muted"><span>Recibido / cambio</span><span>{{ v.paga_con|money }} / {{ v.cambio|money }}</span></div>{% endif %}
+  </div>
+  {% if v.estado == 'cancelada' %}<div class="alert alert-warn mt">Cancelada el {{ v.fecha_cancelacion|date:"d M Y H:i" }}{% if v.motivo_cancelacion %}: {{ v.motivo_cancelacion }}{% endif %}</div>{% endif %}
+  {% if v.estado == 'convertida' %}<div class="alert alert-info mt">Convertida en venta {% for x in v.convertida_en.all %}<a href="{% url 'venta_detalle' x.pk %}">{{ x.folio }}</a>{% endfor %}</div>{% endif %}
+  {% if v.origen %}<div class="small muted mt">Proviene de la cotización <a href="{% url 'venta_detalle' v.origen.pk %}">{{ v.origen.folio }}</a></div>{% endif %}
+</div>
+{% if v.estado != 'cancelada' and v.estado != 'convertida' %}
+<form method="post" action="{% url 'venta_cancelar' v.pk %}" class="card card-pad mt" style="max-width:900px"
+      onsubmit="return confirm('¿Seguro que deseas cancelar {{ v.folio }}?')">{% csrf_token %}
+  <h2>{% if v.es_cotizacion %}Descartar cotización{% else %}Cancelar venta{% endif %}</h2>
+  <p class="small muted">{% if v.es_cotizacion %}La cotización se marcará como cancelada.{% else %}La mercancía regresará al inventario{% if v.metodo == 'credito' %} y se descontará del saldo del cliente{% endif %}.{% endif %}</p>
+  <div class="filters"><div class="field" style="flex:1"><label>Motivo</label><input class="input" name="motivo" placeholder="Ej. el cliente devolvió el material"></div>
+    <button class="btn btn-danger">Confirmar cancelación</button></div>
+</form>{% endif %}
+{% endblock %}

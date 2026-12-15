@@ -1,0 +1,6 @@
+<form class="filters">
+  <div class="field search" style="flex:1;min-width:220px"><input class="input" name="q" value="{{ q }}" placeholder="Buscar producto…"></div>
+  <select class="input" name="cat" style="width:auto" onchange="this.form.submit()"><option value="">Todas las categorías</option>
+    {% for c in categorias %}<option value="{{ c.pk }}" {% if cat == c.pk|stringformat:'s' %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <button class="btn">Buscar</button>
+</form>

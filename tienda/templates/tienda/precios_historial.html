@@ -1,0 +1,19 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>Historial de precios</h1><p>Cada cambio de precio: cuándo, de cuánto a cuánto y quién lo hizo.</p></div>
+  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">⇩ Exportar (CSV)</a><a class="btn btn-primary" href="{% url 'precios' %}">Actualizar precios</a></div></div>
+<form class="filters">
+  <div class="field"><label>Desde</label><input type="date" class="input" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
+  <div class="field"><label>Hasta</label><input type="date" class="input" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>
+  <div class="field" style="min-width:260px"><label>Producto</label><select class="input" name="producto"><option value="">Todos</option>
+    {% for p in productos %}<option value="{{ p.pk }}" {% if producto_sel == p.pk|stringformat:'s' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+  <button class="btn">Filtrar</button>
+</form>
+<div class="card">{% if cambios %}<div class="table-wrap"><table>
+  <thead><tr><th>Fecha</th><th>Producto</th><th>Presentación</th><th class="num">Antes</th><th class="num">Ahora</th><th class="num">Variación</th><th>Origen</th><th>Usuario</th></tr></thead><tbody>
+  {% for c in cambios %}<tr><td class="small">{{ c.fecha|date:"d M Y H:i" }}</td><td><a href="{% url 'producto_editar' c.producto_id %}">{{ c.producto }}</a></td><td class="small">{{ c.presentacion_nombre }}</td>
+    <td class="num muted">{{ c.anterior|money }}</td><td class="num"><b>{{ c.nuevo|money }}</b></td>
+    <td class="num">{% if c.variacion is not None %}<span class="badge {% if c.variacion > 0 %}b-warn{% else %}b-ok{% endif %}">{% if c.variacion > 0 %}+{% endif %}{{ c.variacion|floatformat:1 }}%</span>{% else %}<span class="muted small">nuevo</span>{% endif %}</td>
+    <td class="small">{{ c.get_origen_display }}</td><td class="small muted">{{ c.usuario|default:"" }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No hay cambios de precio en este periodo.</div>{% endif %}</div>
+{% endblock %}

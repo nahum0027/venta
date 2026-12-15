@@ -1,0 +1,5 @@
+<div class="tabs">
+  <a class="tab {% if tab == 'existencias' %}active{% endif %}" style="text-decoration:none" href="{% url 'inventario' %}">Existencias</a>
+  <a class="tab {% if tab == 'conteo' %}active{% endif %}" style="text-decoration:none" href="{% url 'inventario_conteo' %}">Conteo físico</a>
+  <a class="tab {% if tab == 'movimientos' %}active{% endif %}" style="text-decoration:none" href="{% url 'inventario_movimientos' %}">Movimientos (kardex)</a>
+</div>

@@ -1,0 +1,64 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>Actualizar precios</h1><p>Edita varios precios a la vez o aplica un aumento por porcentaje. Los cambios quedan en el historial.</p></div>
+  <div class="actions"><a class="btn" href="{% url 'precios_historial' %}">Historial de precios</a><a class="btn" href="{% url 'productos' %}">← Productos</a></div></div>
+
+<form class="card card-pad" style="margin-bottom:16px">
+  <h2>Aumento (o rebaja) por porcentaje</h2>
+  <div class="filters" style="margin:0">
+    <div class="field"><label>Categoría</label><select class="input" name="cat"><option value="">Todas</option>
+      {% for c in categorias %}<option value="{{ c.pk }}" {% if cat == c.pk|stringformat:'s' %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="field" style="min-width:200px"><label>Producto (opcional)</label><input class="input" name="q" value="{{ q }}" placeholder="p. ej. cemento, varilla"></div>
+    <div class="field" style="width:120px"><label>Porcentaje %</label><input class="input" type="number" step="any" name="pct" value="{{ pct }}" placeholder="5"></div>
+    <div class="field"><label>Redondear</label><select class="input" name="redondeo">{% for k, n in redondeos %}<option value="{{ k }}" {% if k == redondeo %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary">Calcular vista previa</button>
+    {% if pct %}<a class="btn" href="?cat={{ cat }}&q={{ q }}">Quitar porcentaje</a>{% endif %}
+  </div>
+  <p class="small muted" style="margin:10px 0 0">Usa un número negativo para rebajar (p. ej. −3). El redondeo es siempre hacia arriba. No se guarda nada hasta que presiones <b>Guardar cambios</b>.</p>
+</form>
+
+{% if pct %}<div class="alert {% if n_sugeridos %}alert-warn{% else %}alert-info{% endif %}" style="margin-bottom:12px">
+  {% if n_sugeridos %}Vista previa: {{ n_sugeridos }} precio(s) cambiarían un {{ pct }}%{% if cat_nombre %} en <b>{{ cat_nombre }}</b>{% endif %}. Revisa los precios en amarillo, ajusta los que quieras y presiona <b>Guardar cambios</b>.
+  {% else %}Con ese porcentaje ningún precio cambia.{% endif %}</div>{% endif %}
+
+<form method="post" class="card" id="fPrecios">{% csrf_token %}
+  <input type="hidden" name="pct" value="{{ pct }}"><input type="hidden" name="volver" value="{{ volver }}">
+  <div class="card-pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:8px">
+    <span class="small muted"><span id="nCambios">0</span> precio(s) modificados</span>
+    <div class="actions"><a class="btn" href="{{ volver }}">Descartar</a><button class="btn btn-ok">Guardar cambios</button></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Presentación</th><th class="num">Precio actual</th><th class="num" style="width:170px">Precio nuevo</th><th class="num">Cambio</th></tr></thead><tbody>
+  {% regroup filas by p.categoria as grupos %}{% for g in grupos %}<tr class="cat-row"><td colspan="5">{{ g.grouper }}</td></tr>
+    {% for f in g.list %}{% for r in f.pres %}<tr>
+      <td>{% if forloop.first %}<b>{{ f.p.nombre }}</b> <span class="muted small">{{ f.p.medida }}</span>{% endif %}</td>
+      <td class="small">{{ r.x.nombre }}</td>
+      <td class="num muted">{% if r.x.precio %}{{ r.x.precio|money }}{% else %}<span class="badge b-warn">sin precio</span>{% endif %}</td>
+      <td class="num"><input class="input precio" style="text-align:right" type="number" step="0.01" min="0" data-actual="{{ r.x.precio }}"
+           data-name="precio_{{ r.x.pk }}" value="{% if r.sugerido %}{{ r.sugerido }}{% else %}{{ r.x.precio }}{% endif %}"></td>
+      <td class="num small dif"></td></tr>{% endfor %}{% endfor %}{% endfor %}
+  </tbody></table></div>
+  <div class="card-pad" style="display:flex;justify-content:flex-end"><button class="btn btn-ok">Guardar cambios</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  const money = n => n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+  const form = document.getElementById('fPrecios');
+  const inputs = [...form.querySelectorAll('input.precio')];
+  // Solo se envían los precios que cambiaron (los demás quedan sin atributo name).
+  function upd(i) {
+    const a = parseFloat(i.dataset.actual) || 0, v = i.value === '' ? a : parseFloat(i.value);
+    const cambio = Math.abs(v - a) >= 0.005, cell = i.closest('tr').querySelector('.dif');
+    if (cambio) i.name = i.dataset.name; else i.removeAttribute('name');
+    i.style.background = cambio ? 'var(--warn-soft)' : '';
+    cell.innerHTML = !cambio ? '' : `${v > a ? '+' : '−'}${money(Math.abs(v - a))}` +
+      (a ? ` <span class="badge ${v > a ? 'b-warn' : 'b-ok'}">${v > a ? '+' : ''}${((v - a) / a * 100).toFixed(1)}%</span>` : '');
+    document.getElementById('nCambios').textContent = inputs.filter(x => x.name).length;
+  }
+  inputs.forEach(i => { i.addEventListener('input', () => upd(i)); upd(i); });
+  let enviando = false;
+  form.addEventListener('submit', () => (enviando = true));
+  window.addEventListener('beforeunload', e => {
+    if (!enviando && inputs.some(x => x.name)) { e.preventDefault(); e.returnValue = ''; }
+  });
+})();
+</script>{% endblock %}

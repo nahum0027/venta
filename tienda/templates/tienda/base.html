@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.negocio }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}">
+</head>
+<body>
+  {% with n=request.resolver_match.url_name %}
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">{{ config.negocio|first|upper }}</div>
+      <div><div class="brand-name" title="{{ config.negocio }}">{{ config.negocio }}</div><div class="brand-sub">Ventas e inventario</div></div>
+    </div>
+    <nav>
+      <a href="{% url 'inicio' %}" class="{% if n == 'inicio' %}active{% endif %}"><span class="ico">◧</span>Inicio</a>
+      <a href="{% url 'punto_venta' %}" class="{% if n == 'punto_venta' %}active{% endif %}"><span class="ico">＄</span>Punto de venta</a>
+      <a href="{% url 'ventas' %}" class="{% if 'venta' in n and n != 'punto_venta' %}active{% endif %}"><span class="ico">≡</span>Ventas y cotizaciones</a>
+      <a href="{% url 'productos' %}" class="{% if 'producto' in n or 'precios' in n %}active{% endif %}"><span class="ico">▦</span>Productos y precios</a>
+      <a href="{% url 'inventario' %}" class="{% if 'inventario' in n %}active{% endif %}"><span class="ico">⇅</span>Inventario</a>
+      <a href="{% url 'clientes' %}" class="{% if 'cliente' in n %}active{% endif %}"><span class="ico">☺</span>Clientes y crédito</a>
+      <a href="{% url 'reportes' %}" class="{% if n == 'reportes' %}active{% endif %}"><span class="ico">▤</span>Reportes</a>
+      <a href="{% url 'configuracion' %}" class="{% if n == 'configuracion' %}active{% endif %}"><span class="ico">⚙</span>Configuración</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-box"><span>👤 {{ request.user.get_full_name|default:request.user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm" style="background:none;color:#c9bdb0;border-color:#4a4038">Salir</button></form></div>
+      {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Administración (usuarios)</a>{% endif %}
+    </div>
+  </aside>
+  {% endwith %}
+  <main>
+    {% if messages %}<div class="messages">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block modal %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% load static tienda %}<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>{{ v.folio }}</title>
+<style>
+  body{margin:0;padding:8px;font-family:"Courier New",monospace;font-size:12px;color:#000}
+  .ticket{width:72mm;margin:0 auto}.c{text-align:center}h4{text-align:center;margin:0 0 2px;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}td{padding:2px 0;vertical-align:top}.num{text-align:right;white-space:nowrap}
+  hr{border:none;border-top:1px dashed #000;margin:6px 0}
+  .no-print{text-align:center;margin:14px}@media print{.no-print{display:none}@page{margin:4mm}}
+</style></head>
+<body onload="window.print()"><div class="ticket">
+  <h4>{{ config.negocio }}</h4>
+  {% if config.direccion %}<div class="c">{{ config.direccion }}</div>{% endif %}
+  {% if config.telefono %}<div class="c">Tel. {{ config.telefono }}</div>{% endif %}
+  {% if config.rfc %}<div class="c">RFC {{ config.rfc }}</div>{% endif %}
+  <hr><div><b>{% if v.es_cotizacion %}COTIZACIÓN{% else %}NOTA DE VENTA{% endif %}</b> {{ v.folio }}</div>
+  <div>{{ v.fecha|date:"d/m/Y H:i" }}</div><div>Cliente: {{ v.cliente_nombre }}</div>
+  {% if v.nota %}<div>Entrega/nota: {{ v.nota }}</div>{% endif %}
+  <hr><table>{% for i in v.items.all %}<tr><td colspan="2">{{ i.descripcion }}</td></tr>
+    <tr><td>{{ i.cantidad|qty }} {{ i.presentacion }} x {{ i.precio|money }}</td><td class="num">{{ i.importe|money }}</td></tr>{% endfor %}</table>
+  <hr><table>
+    <tr><td>Subtotal</td><td class="num">{{ v.subtotal|money }}</td></tr>
+    {% if v.descuento %}<tr><td>Descuento</td><td class="num">-{{ v.descuento|money }}</td></tr>{% endif %}
+    {% if v.flete %}<tr><td>Flete</td><td class="num">{{ v.flete|money }}</td></tr>{% endif %}
+    <tr><td><b>TOTAL</b></td><td class="num"><b>{{ v.total|money }}</b></td></tr>
+    {% if v.metodo %}<tr><td>Pago</td><td class="num">{{ v.get_metodo_display }}</td></tr>{% endif %}
+    {% if v.cambio is not None %}<tr><td>Recibido</td><td class="num">{{ v.paga_con|money }}</td></tr><tr><td>Cambio</td><td class="num">{{ v.cambio|money }}</td></tr>{% endif %}
+  </table><hr>
+  {% if v.es_cotizacion %}<div class="c">Precios sujetos a cambio sin previo aviso.</div>{% endif %}
+  {% if v.estado == 'cancelada' %}<div class="c"><b>*** CANCELADA ***</b></div>{% endif %}
+  <div class="c">{{ config.pie_ticket }}</div>
+</div><div class="no-print"><button onclick="window.print()">Imprimir</button> <button onclick="window.close()">Cerrar</button></div></body></html>

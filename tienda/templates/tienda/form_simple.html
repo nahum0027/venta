@@ -1,0 +1,29 @@
+{% extends 'tienda/base.html' %}
+{% block content %}
+<div class="page-head"><div><h1>{{ titulo }}</h1>{% if subtitulo %}<p>{{ subtitulo }}</p>{% endif %}</div></div>
+<form method="post" class="card card-pad" style="max-width:720px">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="form-grid">
+  {% for f in form %}
+    {% if f.field.widget.input_type == 'checkbox' %}
+      <div class="field full"><label class="check">{{ f }} {{ f.label }}</label>{% if f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}{{ f.errors }}</div>
+    {% else %}
+      <div class="field {% if forloop.first or f.name == 'presentacion' or f.name == 'nota' or f.name == 'negocio' or f.name == 'direccion' or f.name == 'pie_ticket' %}full{% endif %}">
+        <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}{{ f.errors }}</div>
+    {% endif %}
+  {% endfor %}
+  </div>
+  <div class="actions mt">
+    <button class="btn btn-primary">{{ boton }}</button>
+    {% if otra %}<button class="btn" name="siguiente" value="{{ request.path }}">{{ boton }} y capturar otra</button>{% endif %}
+    {% if volver %}<a class="btn" href="{{ volver }}">Cancelar</a>{% endif %}
+  </div>
+</form>
+{% if extra_admin %}
+<div class="card card-pad mt" style="max-width:720px">
+  <h2>Usuarios y respaldos</h2>
+  <p class="small muted">Da de alta vendedores en <a href="{% url 'admin:auth_user_changelist' %}">Administración → Usuarios</a>.
+    Toda la información vive en el archivo <code>db.sqlite3</code>: cópialo con frecuencia a una USB o a la nube para tener respaldo.</p>
+</div>
+{% endif %}
+{% endblock %}

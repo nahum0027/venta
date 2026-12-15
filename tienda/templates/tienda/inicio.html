@@ -1,0 +1,39 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Inicio</h1><p>{% now "l j \d\e F \d\e Y" %}</p></div>
+  <div class="actions"><a class="btn btn-primary btn-lg" href="{% url 'punto_venta' %}">＋ Nueva venta</a></div>
+</div>
+{% if sin_inventario %}<div class="alert alert-info" style="margin-bottom:16px"><b>Primer paso:</b> captura la existencia actual de cada producto en
+  <a href="{% url 'inventario_conteo' %}">Inventario → Conteo físico</a> para que el sistema empiece a llevar el control.</div>{% endif %}
+<div class="grid g-4">
+  <div class="card kpi"><div class="label">Ventas de hoy</div><div class="value">{{ total_hoy|money }}</div><div class="sub">{{ n_hoy }} venta(s)</div></div>
+  <div class="card kpi"><div class="label">Ventas del mes</div><div class="value">{{ total_mes|money }}</div><div class="sub">{{ n_mes }} venta(s)</div></div>
+  <div class="card kpi"><div class="label">Por cobrar (crédito)</div><div class="value">{{ por_cobrar|money }}</div><div class="sub">{{ n_deudores }} cliente(s) con saldo</div></div>
+  <div class="card kpi"><div class="label">Productos por surtir</div><div class="value" {% if n_bajos %}style="color:var(--bad)"{% endif %}>{{ n_bajos }}</div><div class="sub">sin existencia o bajo mínimo</div></div>
+</div>
+<div class="grid g-2 mt">
+  <div class="card card-pad"><h2>Ventas últimos 7 días</h2>
+    <div style="display:grid;gap:8px">{% for d in dias %}
+      <div style="display:grid;grid-template-columns:70px 1fr 100px;gap:10px;align-items:center;font-size:13px">
+        <span class="muted">{{ d.fecha|date:"D j" }}</span><div class="bar"><span style="width:{{ d.total|pct:max_dia|floatformat:'0' }}%"></span></div><span class="num">{{ d.total|money }}</span></div>
+    {% endfor %}</div></div>
+  <div class="card card-pad"><h2>Lo más vendido este mes</h2>
+    {% if top %}<div style="display:grid;gap:8px">{% for t in top %}
+      <div style="display:grid;grid-template-columns:1fr 100px;gap:10px;font-size:13px"><div><div>{{ t.descripcion }}</div><div class="bar" style="margin-top:4px"><span style="width:{{ t.t|pct:max_top|floatformat:'0' }}%"></span></div></div><span class="num">{{ t.t|money }}</span></div>
+    {% endfor %}</div>{% else %}<div class="empty">Aún no hay ventas este mes.</div>{% endif %}</div>
+</div>
+<div class="grid g-2 mt">
+  <div class="card"><div class="card-pad" style="padding-bottom:0"><h2>Por surtir</h2></div>
+    {% if bajos %}<div class="table-wrap" style="max-height:320px"><table><thead><tr><th>Producto</th><th class="num">Existencia</th><th class="num">Mínimo</th></tr></thead><tbody>
+      {% for p in bajos %}<tr><td>{{ p }}</td><td class="num">{% stock_badge p %}</td><td class="num muted">{{ p.stock_minimo|qty }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">Todo en orden 👍</div>{% endif %}</div>
+  <div class="card"><div class="card-pad" style="padding-bottom:0"><h2>Últimas ventas</h2></div>
+    {% if ultimas %}<div class="table-wrap"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Fecha</th><th class="num">Total</th></tr></thead><tbody>
+      {% for v in ultimas %}<tr class="click" onclick="location='{% url 'venta_detalle' v.pk %}'"><td>{{ v.folio }}</td><td>{{ v.cliente_nombre }}</td><td class="muted small">{{ v.fecha|date:"d M H:i" }}</td><td class="num">{{ v.total|money }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">Sin ventas registradas.</div>{% endif %}
+    {% if sin_precio %}<div class="card-pad"><div class="alert alert-warn">{{ sin_precio|length }} producto(s) sin precio:
+      {% for p in sin_precio|slice:":5" %}<a href="{% url 'producto_editar' p.pk %}">{{ p.nombre }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if sin_precio|length > 5 %}…{% endif %}</div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

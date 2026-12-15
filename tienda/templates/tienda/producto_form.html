@@ -1,0 +1,31 @@
+{% extends 'tienda/base.html' %}
+{% block content %}
+<div class="page-head"><div><h1>{% if prod.pk %}Editar producto{% else %}Nuevo producto{% endif %}</h1>{% if prod.pk %}<p>{{ prod }}</p>{% endif %}</div></div>
+<form method="post" class="card card-pad" style="max-width:860px">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="form-grid">
+    <div class="field full"><label>Nombre</label>{{ form.nombre }}{{ form.nombre.errors }}</div>
+    <div class="field"><label>Categoría</label>{{ form.categoria_nombre }}{{ form.categoria_nombre.errors }}
+      <datalist id="catList">{% for c in categorias %}<option value="{{ c }}">{% endfor %}</datalist></div>
+    <div class="field"><label>Medida / descripción</label>{{ form.medida }}</div>
+    <div class="field"><label>Código</label>{{ form.codigo }}{{ form.codigo.errors }}</div>
+    <div class="field"><label>Unidad base de inventario</label>{{ form.unidad }}
+      <datalist id="uniList">{% for u in unidades %}<option value="{{ u }}">{% endfor %}</datalist><span class="hint">{{ form.unidad.help_text }}</span></div>
+    <div class="field"><label>Existencia mínima (alerta)</label>{{ form.stock_minimo }}</div>
+    <div class="field"><label>Costo de compra por unidad base</label>{{ form.costo }}<span class="hint">Opcional, para calcular la utilidad.</span></div>
+    <div class="field full" style="flex-direction:row;gap:18px"><label class="check">{{ form.es_servicio }} Es un servicio (no lleva inventario)</label><label class="check">{{ form.activo }} Activo (aparece en ventas)</label></div>
+  </div>
+  <h3 style="margin:22px 0 4px;font-size:15px">Presentaciones y precios de venta</h3>
+  <p class="small muted" style="margin:0 0 8px">“Equivale a” = cuántas unidades base contiene. Ej.: millar = 1000 piezas; ½ m³ = 0.5; carretilla ≈ 0.06 m³; tonelada de bulto de 25 kg = 40.</p>
+  {{ fs.management_form }}{{ fs.non_form_errors }}
+  <table><thead><tr><th>Presentación</th><th>Equivale a</th><th>Precio de venta</th><th>Quitar</th></tr></thead><tbody>
+    {% for f in fs %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+      <td>{{ f.nombre }}{{ f.nombre.errors }}</td><td>{{ f.factor }}{{ f.factor.errors }}</td><td>{{ f.precio }}{{ f.precio.errors }}</td>
+      <td>{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if prod.pk %}<p class="small"><a href="{% url 'precios_historial' %}?producto={{ prod.pk }}&desde=2000-01-01">Ver historial de precios de este producto</a></p>{% endif %}
+  <p class="small muted">Para agregar más presentaciones, guarda y vuelve a abrir: siempre aparece un renglón vacío.</p>
+  <div class="actions mt"><button class="btn btn-primary">Guardar</button><a class="btn" href="{% url 'productos' %}">Cancelar</a>
+    {% if prod.pk %}<button class="btn btn-danger" name="accion" value="eliminar" formnovalidate style="margin-left:auto" onclick="return confirm('¿Eliminar este producto?')">Eliminar</button>{% endif %}</div>
+</form>
+{% endblock %}

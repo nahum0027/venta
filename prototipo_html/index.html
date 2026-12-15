@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materiales · Control de ventas e inventario</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-name" id="brandName">Materiales</div>
+        <div class="brand-sub">Ventas e inventario</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <a href="#/inicio" data-route="inicio"><span class="ico">◧</span>Inicio</a>
+      <a href="#/venta" data-route="venta"><span class="ico">＄</span>Punto de venta</a>
+      <a href="#/ventas" data-route="ventas"><span class="ico">≡</span>Ventas y cotizaciones</a>
+      <a href="#/productos" data-route="productos"><span class="ico">▦</span>Productos y precios</a>
+      <a href="#/inventario" data-route="inventario"><span class="ico">⇅</span>Inventario</a>
+      <a href="#/clientes" data-route="clientes"><span class="ico">☺</span>Clientes y crédito</a>
+      <a href="#/reportes" data-route="reportes"><span class="ico">▤</span>Reportes</a>
+      <a href="#/config" data-route="config"><span class="ico">⚙</span>Configuración</a>
+    </nav>
+    <div class="sidebar-foot" id="clock"></div>
+  </aside>
+
+  <main id="app"></main>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="btn-icon" data-close aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="printArea"></div>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

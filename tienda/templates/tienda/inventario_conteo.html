@@ -1,0 +1,23 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>Inventario</h1><p>Conteo físico</p></div></div>
+{% include 'tienda/_tabs_inventario.html' %}
+{% include 'tienda/_filtro_productos.html' %}
+<form method="post" class="card" onsubmit="return confirm('Se ajustará la existencia de los productos capturados. ¿Continuar?')">{% csrf_token %}
+  <div class="card-pad" style="padding-bottom:6px"><div class="alert alert-info">Escribe la cantidad que contaste físicamente en el patio o bodega. Solo se ajustan los productos donde captures un número; cada diferencia queda registrada como “Ajuste”.</div></div>
+  <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Unidad</th><th class="num">En sistema</th><th class="num" style="width:160px">Conteo físico</th><th class="num">Diferencia</th></tr></thead><tbody>
+  {% regroup productos by categoria as grupos %}{% for g in grupos %}<tr class="cat-row"><td colspan="5">{{ g.grouper }}</td></tr>
+  {% for p in g.list %}<tr><td>{{ p.nombre }} <span class="muted small">{{ p.medida }}</span></td><td class="small">{{ p.unidad }}</td><td class="num" data-stock="{{ p.stock }}">{{ p.stock|qty }}</td>
+    <td class="num"><input class="input" style="text-align:right" type="number" step="any" min="0" name="conteo_{{ p.pk }}"></td><td class="num dif"></td></tr>{% endfor %}{% endfor %}
+  </tbody></table></div>
+  <div class="card-pad" style="display:flex;justify-content:flex-end"><button class="btn btn-primary">Aplicar conteo</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('input[name^=conteo_]').forEach(i => i.addEventListener('input', () => {
+  const tr = i.closest('tr'), s = parseFloat(tr.querySelector('[data-stock]').dataset.stock), cell = tr.querySelector('.dif');
+  if (i.value === '') { cell.innerHTML = ''; return; }
+  const d = Math.round((parseFloat(i.value) - s) * 1000) / 1000;
+  cell.innerHTML = `<span class="badge ${d === 0 ? '' : d > 0 ? 'b-ok' : 'b-bad'}">${d > 0 ? '+' : ''}${d}</span>`;
+}));
+</script>{% endblock %}

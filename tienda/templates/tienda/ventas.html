@@ -1,0 +1,22 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>Ventas y cotizaciones</h1><p>Consulta, reimprime o cancela notas.</p></div>
+  <div class="actions"><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">⇩ Exportar a Excel (CSV)</a><a class="btn btn-primary" href="{% url 'punto_venta' %}">＋ Nueva venta</a></div></div>
+<div class="tabs">
+  <a class="tab {% if tipo == 'venta' %}active{% endif %}" href="?tipo=venta&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}" style="text-decoration:none">Ventas</a>
+  <a class="tab {% if tipo == 'cotizacion' %}active{% endif %}" href="?tipo=cotizacion&desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}" style="text-decoration:none">Cotizaciones</a>
+</div>
+<form class="filters"><input type="hidden" name="tipo" value="{{ tipo }}">
+  <div class="field"><label>Desde</label><input type="date" class="input" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
+  <div class="field"><label>Hasta</label><input type="date" class="input" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>
+  <div class="field" style="flex:1;min-width:200px"><label>Buscar</label><div class="search"><input class="input" name="q" value="{{ q }}" placeholder="Folio, cliente o producto"></div></div>
+  <button class="btn">Filtrar</button>
+</form>
+<div class="card">{% if ventas %}<div class="table-wrap"><table>
+  <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Pago</th><th>Vendedor</th><th>Estado</th><th class="num">Total</th></tr></thead><tbody>
+  {% for v in ventas %}<tr class="click" onclick="location='{% url 'venta_detalle' v.pk %}'"><td><b>{{ v.folio }}</b></td><td class="small">{{ v.fecha|date:"d M Y H:i" }}</td><td>{{ v.cliente_nombre }}</td>
+    <td class="small muted">{% for i in v.items.all|slice:":2" %}{{ i.descripcion }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if v.items.all|length > 2 %} +{{ v.items.all|length|add:"-2" }}{% endif %}</td>
+    <td class="small">{{ v.get_metodo_display|default:"—" }}</td><td class="small muted">{{ v.vendedor|default:"" }}</td><td>{% estado_badge v %}</td><td class="num">{{ v.total|money }}</td></tr>{% endfor %}
+  </tbody><tfoot><tr><td colspan="7" style="text-align:right"><b>Total (sin canceladas)</b></td><td class="num"><b>{{ total|money }}</b></td></tr></tfoot></table></div>
+{% else %}<div class="empty">No hay {% if tipo == 'venta' %}ventas{% else %}cotizaciones{% endif %} en este periodo.</div>{% endif %}</div>
+{% endblock %}

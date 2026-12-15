@@ -1,0 +1,31 @@
+{% extends 'tienda/base.html' %}{% load static %}
+{% block content %}
+<div class="page-head"><div><h1>Punto de venta</h1><p>Elige productos, ajusta cantidades y cobra. <span class="muted">Enter agrega el primer resultado.</span></p></div></div>
+<div class="pos">
+  <div class="card card-pad">
+    <div class="search"><input class="input" id="posSearch" placeholder="Buscar producto (nombre, medida o código)…" autocomplete="off"></div>
+    <div class="chips" id="posCats" style="margin:12px 0 14px">
+      <button class="chip active" data-cat="">Todas</button>
+      {% for c in categorias %}<button class="chip" data-cat="{{ c.nombre }}">{{ c.nombre }}</button>{% endfor %}
+    </div>
+    <div class="prod-grid" id="posGrid"></div>
+  </div>
+  <div class="card card-pad cart" id="cart"></div>
+</div>
+{{ productos|json_script:"data-productos" }}
+{{ clientes|json_script:"data-clientes" }}
+{{ cotizacion|json_script:"data-cotizacion" }}
+<script>
+  window.POS_CFG = {
+    registrar: "{% url 'registrar_venta' %}", clienteRapido: "{% url 'cliente_rapido' %}",
+    csrf: "{{ csrf_token }}", permitirSinExistencia: {{ permitir_sin_existencia|yesno:'true,false' }}
+  };
+</script>
+{% endblock %}
+{% block modal %}
+<div class="modal-backdrop" id="modal" hidden><div class="modal" role="dialog" aria-modal="true">
+  <div class="modal-head"><h3 id="modalTitle"></h3><button class="btn-icon" data-close aria-label="Cerrar">✕</button></div>
+  <div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'tienda/pos.js' %}"></script>{% endblock %}

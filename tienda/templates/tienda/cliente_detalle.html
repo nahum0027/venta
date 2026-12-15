@@ -1,0 +1,20 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>{{ c.nombre }}</h1><p>{{ c.telefono }}{% if c.direccion %} · {{ c.direccion }}{% endif %}{% if c.notas %} · {{ c.notas }}{% endif %}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'cliente_editar' c.pk %}">Editar datos</a><a class="btn" href="{% url 'clientes' %}">← Clientes</a></div></div>
+<div class="grid g-2">
+  <div class="card card-pad"><div class="kpi" style="padding:0"><div class="label">Saldo pendiente</div><div class="value" {% if c.saldo > 0 %}style="color:var(--warn)"{% endif %}>{{ c.saldo|money }}</div></div>
+    {% if c.saldo > 0 %}<form method="post" action="{% url 'cliente_abonar' c.pk %}" class="mt">{% csrf_token %}
+      <div class="form-grid"><div class="field"><label>Monto del abono</label>{{ form.monto }}</div><div class="field"><label>Forma de pago</label>{{ form.metodo }}</div>
+        <div class="field full"><label>Nota</label>{{ form.nota }}</div></div>
+      <button class="btn btn-ok mt">Registrar abono</button></form>{% endif %}</div>
+  <div class="card"><div class="card-pad" style="padding-bottom:0"><h2>Últimas compras</h2></div>
+    {% if compras %}<div class="table-wrap"><table><tbody>{% for v in compras %}<tr class="click" onclick="location='{% url 'venta_detalle' v.pk %}'"><td>{{ v.folio }}</td><td class="small muted">{{ v.fecha|date:"d M Y" }}</td><td>{% estado_badge v %}</td><td class="num">{{ v.total|money }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty">Sin compras.</div>{% endif %}</div>
+</div>
+<div class="card mt"><div class="card-pad" style="padding-bottom:0"><h2>Estado de cuenta (crédito)</h2></div>
+  {% if movimientos %}<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Cargo</th><th class="num">Abono</th><th class="num">Saldo</th></tr></thead><tbody>
+  {% for m in movimientos %}<tr><td class="small">{{ m.fecha|date:"d M Y H:i" }}</td><td>{% if m.venta %}<a href="{% url 'venta_detalle' m.venta.pk %}">{{ m.concepto }}</a>{% else %}{{ m.concepto }}{% endif %}</td>
+    <td class="num">{% if m.cargo %}{{ m.cargo|money }}{% endif %}</td><td class="num">{% if m.abono %}{{ m.abono|money }}{% endif %}</td><td class="num"><b>{{ m.saldo|money }}</b></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">Sin movimientos de crédito.</div>{% endif %}</div>
+{% endblock %}

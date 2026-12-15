@@ -1,0 +1,14 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>Productos y precios</h1><p>{{ total }} productos. Cada producto puede venderse en varias presentaciones (pieza, millar, m³, carretilla, bulto, tonelada…).</p></div>
+  <div class="actions"><a class="btn" href="{% url 'precios_historial' %}">Historial de precios</a><a class="btn" href="?{{ request.GET.urlencode }}&exportar=1">⇩ Lista de precios (CSV)</a>
+    <a class="btn btn-primary" href="{% url 'precios' %}{% if cat %}?cat={{ cat }}{% endif %}">✎ Actualizar precios</a><a class="btn" href="{% url 'producto_nuevo' %}">＋ Nuevo producto</a></div></div>
+{% include 'tienda/_filtro_productos.html' %}
+<div class="card">{% if productos %}<div class="table-wrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Medida</th><th>Precios</th><th class="num">Existencia</th><th></th></tr></thead><tbody>
+  {% regroup productos by categoria as grupos %}{% for g in grupos %}<tr class="cat-row"><td colspan="6">{{ g.grouper }}</td></tr>
+  {% for p in g.list %}<tr {% if not p.activo %}style="opacity:.5"{% endif %}><td class="small muted">{{ p.codigo }}</td>
+    <td><b>{{ p.nombre }}</b>{% if not p.activo %} <span class="badge">Inactivo</span>{% endif %}</td><td class="small">{{ p.medida }}</td>
+    <td class="small">{% for x in p.presentaciones.all %}<span style="white-space:nowrap">{{ x.nombre }}: <b>{% if x.precio %}{{ x.precio|money }}{% else %}<span class="badge b-warn">sin precio</span>{% endif %}</b></span>{% if not forloop.last %} &nbsp;·&nbsp; {% endif %}{% endfor %}</td>
+    <td class="num">{% stock_badge p %}</td><td class="num"><a class="btn btn-sm" href="{% url 'producto_editar' p.pk %}">Editar</a></td></tr>{% endfor %}{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">Sin resultados.</div>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'tienda/base.html' %}{% load tienda %}
+{% block content %}
+<div class="page-head"><div><h1>Reportes</h1><p>Resumen de ventas, corte de caja y productos más vendidos.</p></div>
+  <form class="filters" style="margin:0">
+    <div class="field"><label>Desde</label><input type="date" class="input" name="desde" value="{{ desde|date:'Y-m-d' }}"></div>
+    <div class="field"><label>Hasta</label><input type="date" class="input" name="hasta" value="{{ hasta|date:'Y-m-d' }}"></div>
+    <button class="btn">Ver</button>
+    {% for k, r in atajos.items %}<a class="btn btn-sm" href="?desde={{ r.0|date:'Y-m-d' }}&hasta={{ r.1|date:'Y-m-d' }}">{% if k == 'hoy' %}Hoy{% elif k == 'semana' %}7 días{% else %}Este mes{% endif %}</a>{% endfor %}
+  </form></div>
+<div class="grid g-4">
+  <div class="card kpi"><div class="label">Ventas</div><div class="value">{{ total|money }}</div><div class="sub">{{ n }} nota(s)</div></div>
+  <div class="card kpi"><div class="label">Ticket promedio</div><div class="value">{{ promedio|money }}</div></div>
+  <div class="card kpi"><div class="label">Efectivo en caja</div><div class="value">{{ efectivo_caja|money }}</div><div class="sub">ventas + abonos en efectivo</div></div>
+  <div class="card kpi"><div class="label">Utilidad estimada</div><div class="value">{% if utilidad is not None %}{{ utilidad|money }}{% else %}—{% endif %}</div><div class="sub">{% if faltan_costos %}faltan costos de algunos productos{% else %}con costos capturados{% endif %}</div></div>
+</div>
+<div class="grid g-2 mt">
+  <div class="card card-pad"><h2>Corte por forma de pago</h2><table><tbody>
+    {% for nombre, t in metodos %}<tr><td>{{ nombre }}</td><td class="num">{{ t|money }}</td></tr>{% endfor %}
+    <tr><td>Abonos recibidos de clientes</td><td class="num">{{ total_abonos|money }}</td></tr>
+    <tr><td><b>Total vendido</b></td><td class="num"><b>{{ total|money }}</b></td></tr></tbody></table></div>
+  <div class="card card-pad"><h2>Ventas por categoría</h2>
+    {% if categorias %}<div style="display:grid;gap:10px">{% for c, t in categorias %}
+      <div style="display:grid;grid-template-columns:150px 1fr 100px;gap:10px;align-items:center;font-size:13px"><span>{{ c }}</span><div class="bar"><span style="width:{{ t|pct:max_cat|floatformat:'0' }}%"></span></div><span class="num">{{ t|money }}</span></div>
+    {% endfor %}</div>{% else %}<div class="empty">Sin ventas en el periodo.</div>{% endif %}</div>
+</div>
+<div class="card mt"><div class="card-pad" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px"><h2 style="margin:0">Ventas por producto</h2>
+  <a class="btn btn-sm" href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&exportar=1">⇩ CSV</a></div>
+  {% if productos %}<div class="table-wrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad vendida</th><th class="num">Importe</th><th class="num">Utilidad est.</th></tr></thead><tbody>
+  {% for r in productos %}<tr><td>{{ r.nombre }}</td><td class="num">{{ r.cant|qty }} {{ r.unidad }}</td><td class="num">{{ r.imp|money }}</td><td class="num">{% if r.utilidad is not None %}{{ r.utilidad|money }}{% else %}<span class="muted">—</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">Sin ventas en el periodo.</div>{% endif %}</div>
+{% endblock %}
