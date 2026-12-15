@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.negocio }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'tienda/styles.css' %}">
 </head>
 <body>
@@ -25,7 +28,7 @@
     </nav>
     <div class="sidebar-foot">
       <div class="user-box"><span>👤 {{ request.user.get_full_name|default:request.user.username }}</span>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm" style="background:none;color:#c9bdb0;border-color:#4a4038">Salir</button></form></div>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm" style="background:none;color:#c9cdcf;border-color:#454c50">Salir</button></form></div>
       {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Administración (usuarios)</a>{% endif %}
     </div>
   </aside>

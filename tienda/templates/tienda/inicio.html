@@ -27,7 +27,7 @@
   <div class="card"><div class="card-pad" style="padding-bottom:0"><h2>Por surtir</h2></div>
     {% if bajos %}<div class="table-wrap" style="max-height:320px"><table><thead><tr><th>Producto</th><th class="num">Existencia</th><th class="num">Mínimo</th></tr></thead><tbody>
       {% for p in bajos %}<tr><td>{{ p }}</td><td class="num">{% stock_badge p %}</td><td class="num muted">{{ p.stock_minimo|qty }}</td></tr>{% endfor %}
-    </tbody></table></div>{% else %}<div class="empty">Todo en orden 👍</div>{% endif %}</div>
+    </tbody></table></div>{% else %}<div class="empty">Todos los productos tienen existencia suficiente.</div>{% endif %}</div>
   <div class="card"><div class="card-pad" style="padding-bottom:0"><h2>Últimas ventas</h2></div>
     {% if ultimas %}<div class="table-wrap"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Fecha</th><th class="num">Total</th></tr></thead><tbody>
       {% for v in ultimas %}<tr class="click" onclick="location='{% url 'venta_detalle' v.pk %}'"><td>{{ v.folio }}</td><td>{{ v.cliente_nombre }}</td><td class="muted small">{{ v.fecha|date:"d M H:i" }}</td><td class="num">{{ v.total|money }}</td></tr>{% endfor %}
