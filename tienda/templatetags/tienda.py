@@ -18,6 +18,12 @@ def money(v):
 
 
 @register.filter
+def money0(v):
+    """Pesos sin centavos, para gráficas."""
+    return money(v).rsplit('.', 1)[0]
+
+
+@register.filter
 def qty(v):
     try:
         v = Decimal(v or 0)

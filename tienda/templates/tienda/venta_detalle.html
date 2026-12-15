@@ -4,7 +4,7 @@
   <div class="actions">
     <a class="btn" href="{% url 'venta_ticket' v.pk %}" target="_blank">{% icon 'imprimir' %}Imprimir ticket</a>
     {% if v.es_cotizacion and v.estado == 'abierta' %}<a class="btn btn-primary" href="{% url 'punto_venta' %}?cotizacion={{ v.pk }}">Convertir en venta</a>{% endif %}
-    <a class="btn btn-ok" href="{% url 'punto_venta' %}">{% icon 'mas' %}Nueva venta</a>
+    <a class="btn" href="{% url 'punto_venta' %}">{% icon 'mas' %}Nueva venta</a>
   </div></div>
 {% if nueva %}<div class="alert alert-info" style="margin-bottom:16px">{% if v.es_cotizacion %}Cotización guardada. No se descontó inventario.{% else %}Venta registrada y descontada del inventario.
   {% if v.cambio %}<div style="font-size:22px;font-weight:800;margin-top:4px">Cambio: {{ v.cambio|money }}</div>{% endif %}{% endif %}</div>{% endif %}

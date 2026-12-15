@@ -6,8 +6,8 @@
   <title>{% block title %}{{ config.negocio }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=6">
 </head>
 <body>
   {% with n=request.resolver_match.url_name %}
@@ -16,7 +16,7 @@
     <nav>
       <a href="{% url 'inicio' %}" class="{% if n == 'inicio' %}active{% endif %}">{% icon 'inicio' %}Inicio</a>
       <a href="{% url 'punto_venta' %}" class="{% if n == 'punto_venta' %}active{% endif %}">{% icon 'caja' %}Punto de venta</a>
-      <a href="{% url 'ventas' %}" class="{% if 'venta' in n and n != 'punto_venta' %}active{% endif %}">{% icon 'notas' %}Ventas y cotizaciones</a>
+      <a href="{% url 'ventas' %}" class="{% if n == 'ventas' or n == 'venta_detalle' %}active{% endif %}">{% icon 'notas' %}Ventas y cotizaciones</a>
       <a href="{% url 'productos' %}" class="{% if 'producto' in n or 'precios' in n %}active{% endif %}">{% icon 'etiqueta' %}Productos y precios</a>
       <a href="{% url 'inventario' %}" class="{% if 'inventario' in n %}active{% endif %}">{% icon 'bodega' %}Inventario</a>
       <a href="{% url 'clientes' %}" class="{% if 'cliente' in n %}active{% endif %}">{% icon 'clientes' %}Clientes y crédito</a>

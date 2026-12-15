@@ -5,7 +5,7 @@
 <form class="filters"><select class="input" name="producto" style="max-width:420px" onchange="this.form.submit()"><option value="">Todos los productos</option>
   {% for p in productos %}<option value="{{ p.pk }}" {% if producto_sel == p.pk|stringformat:'s' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></form>
 <div class="card">{% if movimientos %}<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Referencia</th><th class="num">Cantidad</th><th class="num">Existencia</th><th>Usuario</th><th>Nota</th></tr></thead><tbody>
-  {% for m in movimientos %}<tr><td class="small">{{ m.fecha|date:"d M Y H:i" }}</td><td>{{ m.producto }}</td>
+  {% for m in movimientos %}<tr><td class="mono muted">{{ m.fecha|date:"d M Y H:i" }}</td><td>{{ m.producto }}</td>
     <td><span class="badge {% if m.cantidad >= 0 %}b-ok{% else %}b-bad{% endif %}">{{ m.get_tipo_display }}</span></td><td class="small">{{ m.referencia }}</td>
     <td class="num">{% if m.cantidad > 0 %}+{% endif %}{{ m.cantidad|qty }} {{ m.producto.unidad }}</td><td class="num muted">{{ m.antes|qty }} → <b>{{ m.despues|qty }}</b></td>
     <td class="small muted">{{ m.usuario|default:"" }}</td><td class="small muted">{{ m.nota }}</td></tr>{% endfor %}

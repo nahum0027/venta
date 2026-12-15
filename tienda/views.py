@@ -264,7 +264,7 @@ def inventario(request):
     for p in qs:
         eq = [f'{(p.stock / x.factor):.2f}'.rstrip('0').rstrip('.') + f' {x.nombre}'
               for x in p.presentaciones.all() if x.factor > 1 and p.stock > 0]
-        filas.append((p, ' · '.join(eq)))
+        filas.append((p, ', '.join(eq)))
     return render(request, 'tienda/inventario.html', {
         'filas': filas, 'q': q, 'cat': cat, 'categorias': Categoria.objects.all(), 'tab': 'existencias',
         'con_existencia': sum(1 for p in fisicos if p.stock > 0), 'n_fisicos': len(fisicos),
@@ -370,7 +370,7 @@ def cliente_detalle(request, pk):
     mov = [{'fecha': v.fecha, 'concepto': f'Venta a crédito {v.folio}' + (' (cancelada)' if v.estado == 'cancelada' else ''),
             'cargo': D0 if v.estado == 'cancelada' else v.total, 'abono': D0, 'venta': v}
            for v in c.ventas.filter(tipo='venta', metodo='credito')]
-    mov += [{'fecha': a.fecha, 'concepto': f'Abono · {a.get_metodo_display()}' + (f' · {a.nota}' if a.nota else ''),
+    mov += [{'fecha': a.fecha, 'concepto': f'Abono en {a.get_metodo_display().lower()}' + (f', {a.nota}' if a.nota else ''),
              'cargo': D0, 'abono': a.monto} for a in c.abonos.all()]
     mov.sort(key=lambda m: m['fecha'])
     saldo = D0

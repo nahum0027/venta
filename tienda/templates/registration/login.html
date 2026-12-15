@@ -3,8 +3,8 @@
 <title>Entrar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=3"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=6"></head>
 <body class="login-body"><div class="login-wrap"><form method="post" class="login-card">{% csrf_token %}
   <h1>Iniciar sesión</h1>
   <p class="muted">Ventas e inventario</p>
@@ -12,5 +12,6 @@
   <div class="field"><label for="u">Usuario</label><input class="input" id="u" name="username" autocomplete="username" autofocus required></div>
   <div class="field"><label for="p">Contraseña</label><input class="input" id="p" type="password" name="password" autocomplete="current-password" required></div>
   <input type="hidden" name="next" value="{{ next }}">
-  <button class="btn btn-primary btn-block btn-lg">Entrar</button>
-</form></div></body></html>
+  <button class="btn btn-primary btn-block btn-lg" style="max-width:360px">Entrar</button>
+</form>
+<ul class="login-lista" aria-hidden="true"><li>Tabique y block</li><li>Panel y sonotubo</li><li>Cementos y bultos</li><li>Acero</li><li>Arenas y agregados</li></ul></div></body></html>

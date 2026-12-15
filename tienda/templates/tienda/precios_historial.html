@@ -11,7 +11,7 @@
 </form>
 <div class="card">{% if cambios %}<div class="table-wrap"><table>
   <thead><tr><th>Fecha</th><th>Producto</th><th>Presentación</th><th class="num">Antes</th><th class="num">Ahora</th><th class="num">Variación</th><th>Origen</th><th>Usuario</th></tr></thead><tbody>
-  {% for c in cambios %}<tr><td class="small">{{ c.fecha|date:"d M Y H:i" }}</td><td><a href="{% url 'producto_editar' c.producto_id %}">{{ c.producto }}</a></td><td class="small">{{ c.presentacion_nombre }}</td>
+  {% for c in cambios %}<tr><td class="mono muted">{{ c.fecha|date:"d M Y H:i" }}</td><td><a href="{% url 'producto_editar' c.producto_id %}">{{ c.producto }}</a></td><td class="small">{{ c.presentacion_nombre }}</td>
     <td class="num muted">{{ c.anterior|money }}</td><td class="num"><b>{{ c.nuevo|money }}</b></td>
     <td class="num">{% if c.variacion is not None %}<span class="badge {% if c.variacion > 0 %}b-warn{% else %}b-ok{% endif %}">{% if c.variacion > 0 %}+{% endif %}{{ c.variacion|floatformat:1 }}%</span>{% else %}<span class="muted small">nuevo</span>{% endif %}</td>
     <td class="small">{{ c.get_origen_display }}</td><td class="small muted">{{ c.usuario|default:"" }}</td></tr>{% endfor %}

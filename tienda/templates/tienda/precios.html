@@ -11,7 +11,7 @@
     <div class="field" style="min-width:200px"><label>Producto (opcional)</label><input class="input" name="q" value="{{ q }}" placeholder="p. ej. cemento, varilla"></div>
     <div class="field" style="width:120px"><label>Porcentaje %</label><input class="input" type="number" step="any" name="pct" value="{{ pct }}" placeholder="5"></div>
     <div class="field"><label>Redondear</label><select class="input" name="redondeo">{% for k, n in redondeos %}<option value="{{ k }}" {% if k == redondeo %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
-    <button class="btn btn-primary">Calcular vista previa</button>
+    <button class="btn">Calcular vista previa</button>
     {% if pct %}<a class="btn" href="?cat={{ cat }}&q={{ q }}">Quitar porcentaje</a>{% endif %}
   </div>
   <p class="small muted" style="margin:10px 0 0">Usa un número negativo para rebajar (p. ej. −3). El redondeo es siempre hacia arriba. No se guarda nada hasta que presiones <b>Guardar cambios</b>.</p>

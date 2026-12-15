@@ -13,19 +13,19 @@
   <div class="kpi"><div class="label">Efectivo en caja</div><div class="value">{{ efectivo_caja|money }}</div><div class="sub">ventas + abonos en efectivo</div></div>
   <div class="kpi"><div class="label">Utilidad estimada</div><div class="value">{% if utilidad is not None %}{{ utilidad|money }}{% else %}—{% endif %}</div><div class="sub">{% if faltan_costos %}faltan costos de algunos productos{% else %}con costos capturados{% endif %}</div></div>
 </div>
-<div class="grid g-2 mt">
-  <div class="card card-pad"><h2>Corte por forma de pago</h2><table><tbody>
-    {% for nombre, t in metodos %}<tr><td>{{ nombre }}</td><td class="num">{{ t|money }}</td></tr>{% endfor %}
-    <tr><td>Abonos recibidos de clientes</td><td class="num">{{ total_abonos|money }}</td></tr>
-    <tr><td><b>Total vendido</b></td><td class="num"><b>{{ total|money }}</b></td></tr></tbody></table></div>
-  <div class="card card-pad"><h2>Ventas por categoría</h2>
-    {% if categorias %}<div style="display:grid;gap:10px">{% for c, t in categorias %}
-      <div style="display:grid;grid-template-columns:150px 1fr 100px;gap:10px;align-items:center;font-size:13px"><span>{{ c }}</span><div class="bar"><span style="width:{{ t|pct:max_cat|floatformat:'0' }}%"></span></div><span class="num">{{ t|money }}</span></div>
-    {% endfor %}</div>{% else %}<div class="empty">Sin ventas en el periodo.</div>{% endif %}</div>
+<div class="split">
+  <section class="card"><div class="card-head"><h2>Ventas por producto</h2>
+    <a class="btn btn-sm" href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&exportar=1">{% icon 'descargar' %}CSV</a></div>
+    {% if productos %}<div class="table-wrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Importe</th><th class="num">Utilidad est.</th></tr></thead><tbody>
+    {% for r in productos %}<tr><td>{{ r.nombre }}</td><td class="num">{{ r.cant|qty }} {{ r.unidad }}</td><td class="num">{{ r.imp|money }}</td><td class="num">{% if r.utilidad is not None %}{{ r.utilidad|money }}{% else %}<span class="muted">sin costo</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty">No hay ventas en estas fechas. Prueba con un periodo más amplio.</div>{% endif %}</section>
+  <div class="stack">
+    <section class="card"><div class="card-head"><h2>Corte por forma de pago</h2></div><table><tbody>
+      {% for nombre, t in metodos %}<tr><td>{{ nombre }}</td><td class="num">{{ t|money }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><td><b>Total vendido</b></td><td class="num"><b>{{ total|money }}</b></td></tr>
+      <tr><td>Abonos recibidos</td><td class="num">{{ total_abonos|money }}</td></tr></tfoot></table></section>
+    {% if categorias %}<section class="card card-pad"><h2>Ventas por categoría</h2><div class="ranking">{% for c, t in categorias %}
+      <div><span>{{ c }}</span><span class="num">{{ t|money }}</span><div class="bar"><span style="width:{{ t|pct:max_cat|floatformat:'0' }}%"></span></div></div>{% endfor %}</div></section>{% endif %}
+  </div>
 </div>
-<div class="card mt"><div class="card-pad" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px"><h2 style="margin:0">Ventas por producto</h2>
-  <a class="btn btn-sm" href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&exportar=1">{% icon 'descargar' %}CSV</a></div>
-  {% if productos %}<div class="table-wrap"><table><thead><tr><th>Producto</th><th class="num">Cantidad vendida</th><th class="num">Importe</th><th class="num">Utilidad est.</th></tr></thead><tbody>
-  {% for r in productos %}<tr><td>{{ r.nombre }}</td><td class="num">{{ r.cant|qty }} {{ r.unidad }}</td><td class="num">{{ r.imp|money }}</td><td class="num">{% if r.utilidad is not None %}{{ r.utilidad|money }}{% else %}<span class="muted">—</span>{% endif %}</td></tr>{% endfor %}
-  </tbody></table></div>{% else %}<div class="empty">Sin ventas en el periodo.</div>{% endif %}</div>
 {% endblock %}

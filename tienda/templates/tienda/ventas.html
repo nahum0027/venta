@@ -14,7 +14,7 @@
 </form>
 <div class="card">{% if ventas %}<div class="table-wrap"><table>
   <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Pago</th><th>Vendedor</th><th>Estado</th><th class="num">Total</th></tr></thead><tbody>
-  {% for v in ventas %}<tr class="click" onclick="location='{% url 'venta_detalle' v.pk %}'"><td><b>{{ v.folio }}</b></td><td class="small">{{ v.fecha|date:"d M Y H:i" }}</td><td>{{ v.cliente_nombre }}</td>
+  {% for v in ventas %}<tr class="click" onclick="location='{% url 'venta_detalle' v.pk %}'"><td class="mono"><a href="{% url 'venta_detalle' v.pk %}">{{ v.folio }}</a></td><td class="mono muted">{{ v.fecha|date:"d M Y H:i" }}</td><td>{{ v.cliente_nombre }}</td>
     <td class="small muted">{% for i in v.items.all|slice:":2" %}{{ i.descripcion }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if v.items.all|length > 2 %} +{{ v.items.all|length|add:"-2" }}{% endif %}</td>
     <td class="small">{{ v.get_metodo_display|default:"—" }}</td><td class="small muted">{{ v.vendedor|default:"" }}</td><td>{% estado_badge v %}</td><td class="num">{{ v.total|money }}</td></tr>{% endfor %}
   </tbody><tfoot><tr><td colspan="7" style="text-align:right"><b>Total (sin canceladas)</b></td><td class="num"><b>{{ total|money }}</b></td></tr></tfoot></table></div>
