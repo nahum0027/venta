@@ -7,6 +7,7 @@
   .no-print{text-align:center;margin:14px}@media print{.no-print{display:none}@page{margin:4mm}}
 </style></head>
 <body onload="window.print()"><div class="ticket">
+  <div class="c"><img src="{% static 'tienda/logo-simbolo.svg' %}" alt="" style="width:22mm;height:22mm"></div>
   <h4>{{ config.negocio }}</h4>
   {% if config.direccion %}<div class="c">{{ config.direccion }}</div>{% endif %}
   {% if config.telefono %}<div class="c">Tel. {{ config.telefono }}</div>{% endif %}

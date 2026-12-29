@@ -1,17 +1,18 @@
 {% load static %}<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrar</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'tienda/logo-simbolo.svg' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=6"></head>
+<link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=9"></head>
 <body class="login-body"><div class="login-wrap"><form method="post" class="login-card">{% csrf_token %}
+  <img class="login-logo" src="{% static 'tienda/logo.svg' %}" alt="Materiales Satélite">
   <h1>Iniciar sesión</h1>
   <p class="muted">Ventas e inventario</p>
   {% if form.errors %}<div class="msg error">El usuario o la contraseña no coinciden. Revísalos e intenta de nuevo.</div>{% endif %}
   <div class="field"><label for="u">Usuario</label><input class="input" id="u" name="username" autocomplete="username" autofocus required></div>
   <div class="field"><label for="p">Contraseña</label><input class="input" id="p" type="password" name="password" autocomplete="current-password" required></div>
   <input type="hidden" name="next" value="{{ next }}">
-  <button class="btn btn-primary btn-block btn-lg" style="max-width:360px">Entrar</button>
-</form>
-<ul class="login-lista" aria-hidden="true"><li>Tabique y block</li><li>Panel y sonotubo</li><li>Cementos y bultos</li><li>Acero</li><li>Arenas y agregados</li></ul></div></body></html>
+  <button class="btn btn-primary btn-block btn-lg">Entrar</button>
+</form></div></body></html>

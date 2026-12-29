@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.negocio }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'tienda/logo-simbolo.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'tienda/styles.css' %}?v=9">
 </head>
 <body>
   {% with n=request.resolver_match.url_name %}
   <aside class="sidebar">
-    <a class="brand" href="{% url 'inicio' %}" title="{{ config.negocio }}">{{ config.negocio }}</a>
+    <a class="brand" href="{% url 'inicio' %}" title="{{ config.negocio }}"><img src="{% static 'tienda/logo-simbolo.svg' %}" alt="" width="44" height="44"><span>{{ config.negocio }}</span></a>
     <nav>
       <a href="{% url 'inicio' %}" class="{% if n == 'inicio' %}active{% endif %}">{% icon 'inicio' %}Inicio</a>
       <a href="{% url 'punto_venta' %}" class="{% if n == 'punto_venta' %}active{% endif %}">{% icon 'caja' %}Punto de venta</a>

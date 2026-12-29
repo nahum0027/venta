@@ -15,7 +15,7 @@ D0 = Decimal('0')
 
 
 class Configuracion(models.Model):
-    negocio = models.CharField(max_length=120, default='Materiales para Construcción')
+    negocio = models.CharField(max_length=120, default='Materiales Satélite')
     direccion = models.CharField(max_length=200, blank=True)
     telefono = models.CharField(max_length=40, blank=True)
     rfc = models.CharField(max_length=20, blank=True)
