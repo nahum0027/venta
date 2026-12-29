@@ -34,8 +34,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body { display: flex; background: var(--fondo); }
+html, body { margin: 0; }
+body { display: flex; min-height: 100vh; background: var(--fondo); }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--acento); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a, button, .input, .btn, .prod-card, tr.click td {
@@ -58,7 +58,7 @@ th, .kpi .label, .card h2.micro {
 /* ---------- Barra lateral ---------- */
 .sidebar {
   width: 212px; flex-shrink: 0; background: var(--panel-2); border-right: 1px solid var(--line);
-  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; align-self: flex-start; overflow-y: auto;
 }
 .brand {
   display: flex; align-items: center; gap: 10px; padding: 20px 16px; color: var(--ink); text-decoration: none;
@@ -312,7 +312,7 @@ tfoot td { background: var(--panel-2); }
 }
 @media (max-width: 760px) {
   body { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--line); }
+  .sidebar { width: 100%; height: auto; position: static; overflow: visible; border-right: none; border-bottom: 1px solid var(--line); }
   .brand { padding: 16px 16px 8px; }
   nav { flex-direction: row; overflow-x: auto; padding: 0 8px 8px; }
   nav a { white-space: nowrap; min-height: 40px; }
